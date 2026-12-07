@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dmax AI Study - From Dragon Max</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --surface: #131a2a;
+    --surface-2: #1c253b;
+    --border: #26324d;
+    --cyan: #00e5ff;
+    --blue: #3b82f6;
+    --green: #00e676;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: rgba(19, 26, 42, 0.95);
+    border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #00e5ff, #2563eb);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; color: #000; font-size: 16px;
+    border: 1.5px solid var(--cyan); box-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
+  }
+  .brand-text h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; background: linear-gradient(90deg, #fff, var(--cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .study-badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700;
+    color: var(--green); background: rgba(0, 230, 118, 0.12); border: 1px solid rgba(0, 230, 118, 0.4);
+    padding: 2px 8px; border-radius: 99px; margin-top: 2px;
+  }
+  .dot-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .btn-icon {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    height: 36px; padding: 0 12px; border-radius: 99px; cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;
+  }
+  .btn-icon:active { transform: scale(0.95); border-color: var(--cyan); }
+  .btn-dots { width: 36px; padding: 0; font-size: 18px; font-weight: bold; }
+
+  #chat-box {
+    flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px;
+    scroll-behavior: smooth;
+  }
+  .hero {
+    margin: auto; text-align: center; max-width: 340px; padding: 22px;
+    background: linear-gradient(180deg, rgba(28,37,59,0.6), rgba(19,26,42,0.3));
+    border: 1px solid var(--border); border-radius: 20px;
+  }
+  .hero-icon {
+    width: 84px; height: 84px; border-radius: 20px; border: 2px solid var(--cyan);
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.35); margin: 0 auto 12px;
+    background: radial-gradient(circle, #1c253b, #0b0f19); display: flex; align-items: center; justify-content: center; font-size: 40px;
+  }
+  .hero h2 { font-size: 20px; margin-bottom: 4px; }
+  .hero .sub { font-size: 11px; color: var(--cyan); letter-spacing: 1px; font-weight: 600; margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .chip {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 12px; border-radius: 12px; font-size: 12px; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--cyan); }
+
+  .msg { max-width: 85%; padding: 12px 15px; border-radius: 18px; font-size: 14.5px; line-height: 1.55; word-wrap: break-word; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.ai { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+  .msg img.preview { max-width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; }
+
+  #scroll-btn {
+    position: fixed; bottom: 85px; right: 18px; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--surface-2); border: 1px solid var(--cyan); color: var(--cyan);
+    display: none; align-items: center; justify-content: center; cursor: pointer; z-index: 9;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  .input-area { padding: 10px 14px 14px; background: var(--bg); border-top: 1px solid var(--border); position: relative; }
+  #attachment-bar { display: none; padding: 6px 12px; background: var(--surface-2); border-radius: 10px; margin-bottom: 8px; font-size: 12px; align-items: center; justify-content: space-between; border: 1px solid var(--cyan); }
+  .pill-bar {
+    display: flex; align-items: center; gap: 8px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 28px; padding: 6px 10px;
+  }
+  .pill-bar:focus-within { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 229, 255, 0.15); }
+  .circle-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+    color: var(--muted); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .circle-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+  .circle-btn.recording { color: #ff4444; background: rgba(255, 68, 68, 0.15); animation: pulse 1s infinite; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  textarea {
+    flex: 1; background: transparent; border: none; color: var(--text); font-size: 15px;
+    resize: none; max-height: 110px; outline: none; padding: 6px 4px;
+  }
+  .send-btn { background: var(--cyan); color: #000; font-weight: bold; }
+
+  #plus-menu {
+    position: absolute; bottom: 72px; left: 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 14px; padding: 6px;
+    display: none; flex-direction: column; gap: 4px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 20;
+  }
+  .menu-item {
+    padding: 10px 14px; border-radius: 10px; font-size: 13.5px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; color: var(--text);
+  }
+  .menu-item:hover { background: var(--surface-2); }
+
+  #drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; z-index: 30;
+  }
+  #drawer {
+    position: fixed; top: 0; right: -310px; width: 290px; height: 100dvh;
+    background: var(--surface); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; transition: right 0.25s ease; z-index: 31;
+  }
+  #drawer.open { right: 0; }
+  .drawer-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .drawer-header h3 { font-size: 15px; color: var(--cyan); }
+  .history-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .history-item:hover { border-color: var(--cyan); }
+  .history-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+  .del-chat { color: #ef4444; font-size: 14px; padding: 2px 6px; }
+
+  .signup-footer {
+    padding: 14px; border-top: 1px solid var(--border); background: #0e1422;
+  }
+  .signup-card {
+    background: linear-gradient(135deg, rgba(0,229,255,0.12), rgba(59,130,246,0.12));
+    border: 1px solid rgba(0,229,255,0.35); border-radius: 14px; padding: 12px;
+  }
+  .signup-card h4 { font-size: 14px; margin-bottom: 4px; color: #fff; }
+  .signup-card p { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+  .signup-btn {
+    width: 100%; padding: 9px; border-radius: 10px; border: none;
+    background: linear-gradient(90deg, var(--cyan), var(--blue)); color: #000;
+    font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+
+  #signup-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+    align-items: center; justify-content: center; z-index: 40; padding: 16px;
+  }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--cyan); border-radius: 18px;
+    padding: 20px; width: 100%; max-width: 340px;
+  }
+  .modal-box h3 { margin-bottom: 12px; color: var(--cyan); }
+  .modal-box input {
+    width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-badge">🐉</div>
+    <div class="brand-text">
+      <h1>DMAX AI</h1>
+      <div class="study-badge"><span class="dot-pulse"></span> STUDY MODE ON</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="startNewChat()">➕ New Chat</button>
+    <button class="btn-icon btn-dots" onclick="toggleDrawer(true)">⋮</button>
+  </div>
+</header>
+
+<div id="chat-box" onscroll="checkScroll()">
+  <div class="hero" id="welcome-hero">
+    <div class="hero-icon">🐉</div>
+    <h2>Dmax AI Study</h2>
+    <div class="sub">FROM DRAGON MAX</div>
+    <p style="font-size: 12.5px; color: var(--muted);">Sirf padhai se jude sawal puchein (Text, Photo ya Mic se). Faltu baatein strictly band hain!</p>
+    <div class="chips">
+      <div class="chip" onclick="quickAsk('Newton ke teeno laws samjhao')">📘 Newton's Laws</div>
+      <div class="chip" onclick="quickAsk('Photosynthesis kya hota hai?')">🌱 Photosynthesis</div>
+      <div class="chip" onclick="quickAsk('Mujhe moon pe jana hai')">🚀 Test Filter</div>
+    </div>
+  </div>
+</div>
+
+<button id="scroll-btn" onclick="scrollToBottom()">⬇</button>
+
+<div id="plus-menu">
+  <div class="menu-item" onclick="document.getElementById('file-input').click()">🖼️ Photo / Question Upload</div>
+  <div class="menu-item" onclick="document.getElementById('audio-input').click()">🎵 Audio File Upload</div>
+</div>
+<input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFileSelect(this, 'image')">
+<input type="file" id="audio-input" accept="audio/*" style="display:none" onchange="handleFileSelect(this, 'audio')">
+
+<div class="input-area">
+  <div id="attachment-bar">
+    <span id="attachment-name">📎 File attached</span>
+    <span style="cursor:pointer; color:#ef4444; font-weight:bold;" onclick="clearAttachment()">✖</span>
+  </div>
+  <div class="pill-bar">
+    <button class="circle-btn" onclick="togglePlusMenu()">＋</button>
+    <textarea id="prompt-input" rows="1" placeholder="Padhai ka sawal puchein..." oninput="autoResize(this)" onkeydown="handleEnter(event)"></textarea>
+    <button class="circle-btn" id="mic-btn" onclick="toggleMic()" title="Bol kar puchein">🎙️</button>
+    <button class="circle-btn send-btn" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<div id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+<div id="drawer">
+  <div class="drawer-header">
+    <h3>🕒 Chat History</h3>
+    <button class="btn-icon" style="height:28px; padding:0 8px;" onclick="toggleDrawer(false)">✖</button>
+  </div>
+  <div class="history-list" id="history-list"></div>
+  <div class="signup-footer">
+    <div class="signup-card" id="profile-card">
+      <h4 id="user-display-name">Student Account</h4>
+      <p id="user-display-sub">Apni chat history save karne ke liye Sign Up karein.</p>
+      <button class="signup-btn" id="signup-open-btn" onclick="openSignUp()">✨ Sign Up / Profile</button>
+    </div>
+  </div>
+</div>
+
+<div id="signup-modal">
+  <div class="modal-box">
+    <h3>🚀 Dmax Student Sign Up</h3>
+    <input type="text" id="reg-name" placeholder="Apna Naam">
+    <input type="text" id="reg-class" placeholder="Class / Board (e.g. Class 7 CBSE)">
+    <input type="email" id="reg-email" placeholder="Email ID">
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <button class="signup-btn" onclick="saveProfile()">Save Account</button>
+      <button class="btn-icon" style="border-radius:10px;" onclick="closeSignUp()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // APNI GEMINI API KEY YAHAN PASTE KAREIN
+  // ==========================================
+  const API_KEY = "AQ.Ab8RN6JrDV3dfoEpzKBSo3u_J_rQ4c32g2Vn-lWpRLuq96tESg";
+
+  const STUDY_INSTRUCTION = `Tum 'Dmax AI Study' ho (Created by Dragon Max). Tum ek strict Study AI Assistant ho.
+Tumhara kaam sirf students ki padhai (Science, Maths, Social Science, English, Hindi, Sanskrit, Coding, AI, GK, Homework, Exam Prep) mein madad karna hai.
+STRICT RULE: Agar user padhai ke alawa koi bhi bahari ya faltu baat puche (jaise 'mujhe moon pe jana hai', movies, games, entertainment, ya ghumne-phirne ki baat), toh tumhe sirf aur sirf yehi jawab dena hai:
+"मुझे माफ़ करिए, मैं इसका उत्तर नहीं दे सकता।"
+Iske alawa ek shabd bhi extra mat bolna. Padhai ke sawalon ka jawab clean, step-by-step aur aasaan bhasha mein do.`;
+
+  let currentChatId = Date.now().toString();
+  let chats = JSON.parse(localStorage.getItem('dmax_chats') || '{}');
+  let attachedFile = null;
+
+  function loadProfile() {
+    const user = JSON.parse(localStorage.getItem('dmax_user') || 'null');
+    if (user) {
+      document.getElementById('user-display-name').innerText = "👤 " + user.name;
+      document.getElementById('user-display-sub').innerText = user.class + " • " + user.email;
+      document.getElementById('signup-open-btn').innerText = "Edit Profile";
+    }
+  }
+  loadProfile();
+
+  function openSignUp() { toggleDrawer(false); document.getElementById('signup-modal').style.display = 'flex'; }
+  function closeSignUp() { document.getElementById('signup-modal').style.display = 'none'; }
+  function saveProfile() {
+    const name = document.getElementById('reg-name').value.trim();
+    const cls = document.getElementById('reg-class').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    if (!name) return alert("Naam likhna zaroori hai!");
+    localStorage.setItem('dmax_user', JSON.stringify({ name, class: cls || 'Student', email: email || 'Dmax Learner' }));
+    loadProfile();
+    closeSignUp();
+  }
+
+  function toggleDrawer(show) {
+    document.getElementById('drawer-backdrop').style.display = show ? 'block' : 'none';
+    document.getElementById('drawer').classList.toggle('open', show);
+    if (show) renderHistory();
+  }
+
+  function togglePlusMenu() {
+    const m = document.getElementById('plus-menu');
+    m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  function handleEnter(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function handleFileSelect(input, type) {
+    document.getElementById('plus-menu').style.display = 'none';
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      attachedFile = {
+        type: type,
+        base64: e.target.result.split(',')[1],
+        dataUrl: e.target.result,
+        mime: file.type,
+        name: file.name
+      };
+      document.getElementById('attachment-name').innerText = (type === 'image' ? '🖼️ ' : '🎵 ') + file.name;
+      document.getElementById('attachment-bar').style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearAttachment() {
+    attachedFile = null;
+    document.getElementById('attachment-bar').style.display = 'none';
+    document.getElementById('file-input').value = '';
+    document.getElementById('audio-input').value = '';
+  }
+
+  let recognition = null;
+  let isRecording = false;
+  function toggleMic() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return alert("Direct mic support nahi hai. '+' se audio file upload karein.");
+    const btn = document.getElementById('mic-btn');
+    if (isRecording) { recognition.stop(); return; }
+    recognition = new SpeechRecognition();
+    recognition.lang = 'hi-IN';
+    recognition.onstart = () => { isRecording = true; btn.classList.add('recording'); };
+    recognition.onresult = (e) => {
+      const inp = document.getElementById('prompt-input');
+      inp.value += (inp.value ? ' ' : '') + e.results[0][0].transcript;
+      autoResize(inp);
+    };
+    recognition.onend = () => { isRecording = false; btn.classList.remove('recording'); };
+    recognition.start();
+  }
+
+  function quickAsk(text) {
+    document.getElementById('prompt-input').value = text;
+    sendMessage();
+  }
+
+  function appendBubble(role, text, imgUrl = null) {
+    const hero = document.getElementById('welcome-hero');
+    if (hero) hero.style.display = 'none';
+    const box = document.getElementById('chat-box');
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    if (imgUrl) {
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.className = 'preview';
+      div.appendChild(img);
+    }
+    const span = document.createElement('span');
+    span.innerText = text;
+    div.appendChild(span);
+    box.appendChild(div);
+    scrollToBottom();
+    return span;
+  }
+
+  function scrollToBottom() {
+    const box = document.getElementById('chat-box');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function checkScroll() {
+    const box = document.getElementById('chat-box');
+    const btn = document.getElementById('scroll-btn');
+    btn.style.display = (box.scrollHeight - box.scrollTop - box.clientHeight > 120) ? 'flex' : 'none';
+  }
+
+  async function callGemini(parts) {
+    const models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+    let lastErr = "";
+    for (const model of models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: STUDY_INSTRUCTION }] },
+            contents: [{ role: "user", parts: parts }],
+            generationConfig: { temperature: 0.2 }
+          })
+        });
+        const data = await res.json();
+        if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+          return data.candidates[0].content.parts[0].text;
+        }
+        lastErr = data.error?.message || "Server busy";
+      } catch (e) {
+        lastErr = e.message;
+      }
+    }
+    return "Error: " + lastErr;
+  }
+
+  async function sendMessage() {
+    const inp = document.getElementById('prompt-input');
+    const text = inp.value.trim();
+    if (!text && !attachedFile) return;
+
+    const currentFile = attachedFile;
+    inp.value = '';
+    inp.style.height = 'auto';
+    clearAttachment();
+
+    appendBubble('user', text || (currentFile.type === 'image' ? 'Is photo ka question samjhao' : 'Audio sawal'), currentFile?.type === 'image' ? currentFile.dataUrl : null);
+    const aiSpan = appendBubble('ai', 'Soch raha hoon...');
+
+    if (!chats[currentChatId]) {
+      chats[currentChatId] = { title: text || currentFile.name, messages: [] };
+    }
+    chats[currentChatId].messages.push({ role: 'user', text: text || '[Media]' });
+
+    const parts = [];
+    if (currentFile) {
+      parts.push({ inlineData: { mimeType: currentFile.mime, data: currentFile.base64 } });
+    }
+    parts.push({ text: text || "Is file/question ko padhai ke hisab se samjhao." });
+
+    const reply = await callGemini(parts);
+    aiSpan.innerText = reply;
+    chats[currentChatId].messages.push({ role: 'ai', text: reply });
+    localStorage.setItem('dmax_chats', JSON.stringify(chats));
+    scrollToBottom();
+  }
+
+  function startNewChat() {
+    currentChatId = Date.now().toString();
+    const box = document.getElementById('chat-box');
+    box.innerHTML = `
+      <div class="hero" id="welcome-hero">
+        <div class="hero-icon">🐉</div>
+        <h2>Dmax AI Study</h2>
+        <div class="sub">FROM DRAGON MAX</div>
+        <p style="font-size: 12.5px; color: var(--muted);">Nayi study chat shuru ho gayi hai! Apna sawal puchein.</p>
+      </div>`;
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    list.innerHTML = '';
+    const ids = Object.keys(chats).reverse();
+    if (!ids.length) {
+      list.innerHTML = '<p style="color:var(--muted); font-size:12.5px; text-align:center; margin-top:20px;">Abhi koi purani chat nahi hai.</p>';
+      return;
+    }
+    ids.forEach(id => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `<span class="history-title" onclick="loadChat('${id}')">💬 ${chats[id].title}</span>
+                        <span class="del-chat" onclick="deleteChat('${id}')">🗑️</span>`;
+      list.appendChild(item);
+    });
+  }
+
+  function loadChat(id) {
+    currentChatId = id;
+    toggleDrawer(false);
+    const box = document.getElementById('chat-box');
+    box.innerHTML = '';
+    chats[id].messages.forEach(m => appendBubble(m.role, m.text));
+  }
+
+  function deleteChat(id) {
+    delete chats[id];
+    localStorage.setItem('dmax_chats', JSON.stringify(chats));
+    renderHistory();
+    if (currentChatId === id) startNewChat();
+  }
+</script>
+</body>
+</html>
